@@ -7,11 +7,14 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.tourmate.adapters.CategoryAdapters;
+import com.example.tourmate.adapters.PopularAdapter;
 import com.example.tourmate.databinding.ActivityMainBinding;
 import com.example.tourmate.domain.CategoryModel;
+import com.example.tourmate.domain.ItemModel;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -33,11 +36,45 @@ public class MainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         initCategory();
+        initPopular();
+    }
+
+    private void initPopular() {
+        DatabaseReference myRef = database.getReference("Popular");
+        binding.progressBarPopular.setVisibility(View.VISIBLE);
+
+        ArrayList<ItemModel> list = new ArrayList<>();
+
+        myRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if(snapshot.exists()){
+                    for (DataSnapshot issue: snapshot.getChildren()){
+                        list.add(issue.getValue(ItemModel.class));
+                    }
+                    if(!list.isEmpty()){
+                        binding.recyclerViewPopular.setLayoutManager(
+//                                new GridLayoutManager(MainActivity.this, 2)
+                                new LinearLayoutManager(MainActivity.this, LinearLayoutManager.VERTICAL, false)
+                        );
+                        RecyclerView.Adapter<PopularAdapter.Viewholder> adapter = new PopularAdapter(list);
+                        binding.recyclerViewPopular.setAdapter(adapter);
+                    }
+                    binding.progressBarPopular.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
     }
 
     private void initCategory(){
         DatabaseReference myRef = database.getReference("Category");
         binding.progressBarCategory.setVisibility(View.VISIBLE);
+
 
         ArrayList<CategoryModel> list = new ArrayList<>();
         myRef.addListenerForSingleValueEvent(new ValueEventListener() {
@@ -56,8 +93,6 @@ public class MainActivity extends AppCompatActivity {
                     }
                     binding.progressBarCategory.setVisibility(View.GONE);
                 }
-
-                System.out.println(list);
             }
 
             @Override
