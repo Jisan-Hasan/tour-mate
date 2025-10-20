@@ -7,4 +7,6 @@
     <string name="street_address_city">Street, Address, City...</string>
     <string name="search">Search</string>
     <string name="enjoy_your_journey_without_limits">Enjoy Your Journey\nwithout limits</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>
